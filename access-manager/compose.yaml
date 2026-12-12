@@ -34,6 +34,7 @@ services:
       - path: .env
         required: false
     environment:
+      APP_NAME: &app_name ${APP_NAME:-Astro Acceso — CMC}
       APP_VERSION: ${APP_VERSION:-0.2.0}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
       JWT_SECRET: ${JWT_SECRET:-change-me-local-dev-only}
@@ -94,6 +95,8 @@ services:
     build:
       context: ./frontend
       dockerfile: Containerfile
+      args:
+        APP_NAME: *app_name
     healthcheck:
       test: ["CMD-SHELL", "wget --spider -q http://127.0.0.1:4173/ || exit 1"]
       interval: 10s
@@ -105,6 +108,8 @@ services:
     build:
       context: ./kiosk
       dockerfile: Containerfile
+      args:
+        APP_NAME: *app_name
     healthcheck:
       test: ["CMD-SHELL", "wget --spider -q http://127.0.0.1:4173/kiosk/ || exit 1"]
       interval: 10s
@@ -116,6 +121,9 @@ services:
     build:
       context: ./mobile-pwa
       dockerfile: Containerfile
+      args:
+        APP_NAME: *app_name
+        APP_SHORT_NAME: ${APP_SHORT_NAME:-Astro Acceso}
     healthcheck:
       test: ["CMD-SHELL", "wget --spider -q http://127.0.0.1:4173/mobile/ || exit 1"]
       interval: 10s

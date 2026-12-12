@@ -9,6 +9,7 @@ type Screen = 'home' | 'scan' | 'search' | 'create';
 
 const screen = ref<Screen>('home');
 const apiStatus = ref('Verificando API...');
+const appName = import.meta.env.VITE_APP_NAME;
 const version = import.meta.env.VITE_APP_VERSION ?? 'v0.2.0';
 const appIconUrl = `${import.meta.env.BASE_URL}capital-medical-center-qr-logo.png`;
 
@@ -35,7 +36,7 @@ onMounted(async () => {
     <header>
       <div class="header-brand">
         <img class="header-icon" :src="appIconUrl" alt="Capital Medical Center QR" />
-        <strong>Access Manager</strong>
+        <strong>{{ appName }}</strong>
       </div>
       <div class="header-meta">
         <span>{{ title }}</span>

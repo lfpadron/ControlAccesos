@@ -1,8 +1,8 @@
-# Resumen funcional de Control de Acceso
+# Resumen funcional de Astro Acceso
 
 ## Resumen ejecutivo
 
-Control de Acceso es una plataforma para administrar la operación diaria de llegada, validación, orientación y llamado de pacientes en edificios médicos, clínicas, hospitales, torres de consultorios o campus multiinstitución.
+Astro Acceso es una plataforma para administrar la operación diaria de llegada, validación, orientación y llamado de pacientes en edificios médicos, clínicas, hospitales, torres de consultorios o campus multiinstitución.
 
 El sistema organiza el flujo desde la creación de pacientes y citas hasta el check-in, la autorización para pasar, el llamado en pantallas públicas y el cierre operativo de la atención. Su diseño prioriza la trazabilidad, la seguridad de la información, la configuración por ubicación física y la reducción de tareas manuales en recepción.
 
@@ -270,7 +270,7 @@ La auditoría registra usuario responsable, fecha, evento, entidad afectada, can
 
 ## Seguridad y privacidad
 
-Control de Acceso contempla medidas funcionales para reducir exposición de información:
+Astro Acceso contempla medidas funcionales para reducir exposición de información:
 
 - Autenticación por correo y contraseña.
 - Tokens de sesión para API.

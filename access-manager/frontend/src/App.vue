@@ -9,6 +9,7 @@ import capitalHeaderLogo from './capital-logo-encabezado.png';
 import capitalMenuLogo from './capital-logo-menu.png';
 import { useLocationContext } from './composables/useLocationContext';
 
+const appName = import.meta.env.VITE_APP_NAME;
 const router = useRouter();
 const route = useRoute();
 const fullscreen = computed(() => Boolean(route.meta.fullscreen));
@@ -182,7 +183,7 @@ watch(
       <div class="brand">
         <img class="brand-logo" :src="capitalMenuLogo" alt="Capital Medical Center" />
         <div>
-          <strong>Control de acceso</strong>
+          <strong>{{ appName }}</strong>
           <small>Capital Medical Center</small>
         </div>
       </div>

@@ -1,4 +1,4 @@
-# Access Manager Print Agent
+# Astro Acceso Print Agent
 
 El Print Agent será un componente local, instalado cerca de las impresoras del complejo médico. Su responsabilidad futura será recibir trabajos autorizados desde la plataforma y convertirlos en comandos de impresión para impresoras térmicas, láser o equipos definidos por cada torre.
 

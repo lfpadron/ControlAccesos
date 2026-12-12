@@ -7,7 +7,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    app_name: str = "Access Manager API"
+    app_name: str = "Astro Acceso — CMC"
     app_version: str = Field(default="0.2.0", alias="APP_VERSION")
     environment: str = "local"
     log_level: str = "INFO"

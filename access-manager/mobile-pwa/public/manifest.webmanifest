@@ -1,6 +1,6 @@
 {
-  "name": "Access Manager Mobile",
-  "short_name": "Access Manager",
+  "name": "Astro Acceso — CMC",
+  "short_name": "Astro Acceso",
   "start_url": "/mobile/",
   "display": "standalone",
   "background_color": "#f7fbfc",

@@ -1,1 +1,1 @@
-"""Access Manager backend package."""
+"""Astro Acceso backend package."""

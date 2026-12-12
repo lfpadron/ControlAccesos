@@ -10,6 +10,8 @@ COPY index.html tsconfig.json vite.config.ts ./
 COPY public ./public
 COPY src ./src
 
+ARG APP_NAME
+ARG APP_SHORT_NAME
 RUN npm run build
 
 EXPOSE 4173

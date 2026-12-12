@@ -1,7 +1,7 @@
 [project]
 name = "access-manager-backend"
 version = "0.2.0"
-description = "Backend API for Access Manager."
+description = "Backend API for Astro Acceso."
 requires-python = ">=3.12"
 dependencies = [
   "alembic>=1.13.2",

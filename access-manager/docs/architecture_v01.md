@@ -1,6 +1,6 @@
 # Arquitectura v01
 
-Access Manager arranca como un monorepo con servicios separados y contratos simples:
+Astro Acceso arranca como un monorepo con servicios separados y contratos simples:
 
 ```text
 FastAPI + PostgreSQL + Redis + Vue/Vite + PWA + Print Agent + Podman

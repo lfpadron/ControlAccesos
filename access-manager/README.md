@@ -1,8 +1,14 @@
-# Access Manager
+# Astro Acceso
 
-Access Manager es una base técnica para un sistema multiinstitución de gestión de accesos a torres de consultorios médicos. Este primer entregable prioriza estabilidad, seguridad inicial, portabilidad local/nube y una estructura clara para crecer hacia QR, citas, pantallas de sala, notificaciones e impresión.
+Astro Acceso es una base técnica para un sistema multiinstitución de gestión de accesos a torres de consultorios médicos. Este primer entregable prioriza estabilidad, seguridad inicial, portabilidad local/nube y una estructura clara para crecer hacia QR, citas, pantallas de sala, notificaciones e impresión.
 
 La versión `0.3.0` agrega el flujo operativo central v01: pacientes, citas programadas y espontáneas, folio corto de turno, QR firmado, ticket lógico, check-in, kiosko funcional, PWA móvil básica y auditoría del flujo.
+
+## Identidad comercial
+
+La instancia de Capital Medical Center se muestra como **Astro Acceso — CMC**. La PWA usa **Astro Acceso** como nombre corto. El identificador técnico sigue siendo `access-manager`.
+
+Configura `APP_NAME` (nombre de la instancia) y `APP_SHORT_NAME` (nombre corto) en `access-manager/.env`, según el ejemplo de `.env.example`. Vite y Compose usan estos valores al compilar la web, el kiosko y la PWA. Tras cambiarlos, vuelve a compilar las tres aplicaciones. La TUI y el agente de impresión leen `APP_NAME` del entorno de su proceso.
 
 ## Stack
 

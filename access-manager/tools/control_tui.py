@@ -18,7 +18,7 @@ from textual.app import App, ComposeResult
 from textual.containers import Horizontal, Vertical
 from textual.widgets import Button, Footer, Header, RichLog, Static
 
-SYSTEM_NAME = "Access Manager"
+SYSTEM_NAME = os.getenv("APP_NAME", "Astro Acceso — CMC")
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 LOCAL_URL = "http://localhost:8080/"
 HEALTH_URL = "http://localhost:8080/api/health"

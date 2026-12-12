@@ -1,0 +1,569 @@
+diff --git a/access-manager/.env.example b/access-manager/.env.example
+index fe06fe4..071b5cb 100644
+--- a/access-manager/.env.example
++++ b/access-manager/.env.example
+@@ -3,6 +3,8 @@ POSTGRES_USER=access_manager
+ POSTGRES_PASSWORD=change-me-postgres-local
+ DATABASE_URL=postgresql+psycopg://access_manager:change-me-postgres-local@postgres:5432/access_manager
+ 
++APP_SHORT_NAME="Astro Acceso"
++APP_NAME="${APP_SHORT_NAME} — CMC"
+ APP_VERSION=0.2.0
+ 
+ REDIS_URL=redis://redis:6379/0
+diff --git a/access-manager/README.md b/access-manager/README.md
+index 99b268c..5fb841f 100644
+--- a/access-manager/README.md
++++ b/access-manager/README.md
+@@ -1,9 +1,15 @@
+-# Access Manager
++# Astro Acceso
+ 
+-Access Manager es una base técnica para un sistema multiinstitución de gestión de accesos a torres de consultorios médicos. Este primer entregable prioriza estabilidad, seguridad inicial, portabilidad local/nube y una estructura clara para crecer hacia QR, citas, pantallas de sala, notificaciones e impresión.
++Astro Acceso es una base técnica para un sistema multiinstitución de gestión de accesos a torres de consultorios médicos. Este primer entregable prioriza estabilidad, seguridad inicial, portabilidad local/nube y una estructura clara para crecer hacia QR, citas, pantallas de sala, notificaciones e impresión.
+ 
+ La versión `0.3.0` agrega el flujo operativo central v01: pacientes, citas programadas y espontáneas, folio corto de turno, QR firmado, ticket lógico, check-in, kiosko funcional, PWA móvil básica y auditoría del flujo.
+ 
++## Identidad comercial
++
++La instancia de Capital Medical Center se muestra como **Astro Acceso — CMC**. La PWA usa **Astro Acceso** como nombre corto. El identificador técnico sigue siendo `access-manager`.
++
++Configura `APP_NAME` (nombre de la instancia) y `APP_SHORT_NAME` (nombre corto) en `access-manager/.env`, según el ejemplo de `.env.example`. Vite y Compose usan estos valores al compilar la web, el kiosko y la PWA. Tras cambiarlos, vuelve a compilar las tres aplicaciones. La TUI y el agente de impresión leen `APP_NAME` del entorno de su proceso.
++
+ ## Stack
+ 
+ - Backend API: Python 3.12, uv, FastAPI, SQLAlchemy 2.x, Alembic.
+diff --git a/access-manager/backend/app/__init__.py b/access-manager/backend/app/__init__.py
+index 64d85bb..020b3db 100644
+--- a/access-manager/backend/app/__init__.py
++++ b/access-manager/backend/app/__init__.py
+@@ -1 +1 @@
+-"""Access Manager backend package."""
++"""Astro Acceso backend package."""
+diff --git a/access-manager/backend/app/core/config.py b/access-manager/backend/app/core/config.py
+index c67e832..276a153 100644
+--- a/access-manager/backend/app/core/config.py
++++ b/access-manager/backend/app/core/config.py
+@@ -7,7 +7,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
+ 
+ 
+ class Settings(BaseSettings):
+-    app_name: str = "Access Manager API"
++    app_name: str = "Astro Acceso — CMC"
+     app_version: str = Field(default="0.2.0", alias="APP_VERSION")
+     environment: str = "local"
+     log_level: str = "INFO"
+diff --git a/access-manager/backend/pyproject.toml b/access-manager/backend/pyproject.toml
+index 9852975..b21b0ca 100644
+--- a/access-manager/backend/pyproject.toml
++++ b/access-manager/backend/pyproject.toml
+@@ -1,7 +1,7 @@
+ [project]
+ name = "access-manager-backend"
+ version = "0.2.0"
+-description = "Backend API for Access Manager."
++description = "Backend API for Astro Acceso."
+ requires-python = ">=3.12"
+ dependencies = [
+   "alembic>=1.13.2",
+diff --git a/access-manager/compose.yaml b/access-manager/compose.yaml
+index aa8808d..bb9ee6f 100644
+--- a/access-manager/compose.yaml
++++ b/access-manager/compose.yaml
+@@ -34,6 +34,7 @@ services:
+       - path: .env
+         required: false
+     environment:
++      APP_NAME: &app_name ${APP_NAME:-Astro Acceso — CMC}
+       APP_VERSION: ${APP_VERSION:-0.2.0}
+       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+       JWT_SECRET: ${JWT_SECRET:-change-me-local-dev-only}
+@@ -94,6 +95,8 @@ services:
+     build:
+       context: ./frontend
+       dockerfile: Containerfile
++      args:
++        APP_NAME: *app_name
+     healthcheck:
+       test: ["CMD-SHELL", "wget --spider -q http://127.0.0.1:4173/ || exit 1"]
+       interval: 10s
+@@ -105,6 +108,8 @@ services:
+     build:
+       context: ./kiosk
+       dockerfile: Containerfile
++      args:
++        APP_NAME: *app_name
+     healthcheck:
+       test: ["CMD-SHELL", "wget --spider -q http://127.0.0.1:4173/kiosk/ || exit 1"]
+       interval: 10s
+@@ -116,6 +121,9 @@ services:
+     build:
+       context: ./mobile-pwa
+       dockerfile: Containerfile
++      args:
++        APP_NAME: *app_name
++        APP_SHORT_NAME: ${APP_SHORT_NAME:-Astro Acceso}
+     healthcheck:
+       test: ["CMD-SHELL", "wget --spider -q http://127.0.0.1:4173/mobile/ || exit 1"]
+       interval: 10s
+diff --git a/access-manager/docs/architecture_v01.md b/access-manager/docs/architecture_v01.md
+index ae9bf2c..7cc16ad 100644
+--- a/access-manager/docs/architecture_v01.md
++++ b/access-manager/docs/architecture_v01.md
+@@ -1,6 +1,6 @@
+ # Arquitectura v01
+ 
+-Access Manager arranca como un monorepo con servicios separados y contratos simples:
++Astro Acceso arranca como un monorepo con servicios separados y contratos simples:
+ 
+ ```text
+ FastAPI + PostgreSQL + Redis + Vue/Vite + PWA + Print Agent + Podman
+diff --git a/access-manager/docs/manuales/gestion_instituciones_consultorios.html b/access-manager/docs/manuales/gestion_instituciones_consultorios.html
+index 7badc01..bb04029 100644
+--- a/access-manager/docs/manuales/gestion_instituciones_consultorios.html
++++ b/access-manager/docs/manuales/gestion_instituciones_consultorios.html
+@@ -3,7 +3,7 @@
+ <head>
+   <meta charset="utf-8" />
+   <meta name="viewport" content="width=device-width, initial-scale=1" />
+-  <title>Manual de usuario - Gestión de instituciones y consultorios</title>
++  <title>Astro Acceso · Manual de usuario - Gestión de instituciones y consultorios</title>
+   <style>
+     :root {
+       color-scheme: light;
+@@ -312,7 +312,7 @@
+ <body>
+   <div class="page">
+     <header>
+-      <p class="eyebrow">Control de acceso · Manual de usuario</p>
++      <p class="eyebrow">Astro Acceso · Manual de usuario</p>
+       <h1>Gestión de instituciones y consultorios</h1>
+       <p class="subtitle">
+         Guía administrativa para configurar la estructura física y operativa: instituciones, complejos, pisos, salas de espera y consultorios.
+diff --git a/access-manager/docs/manuales/gestion_kioskos.html b/access-manager/docs/manuales/gestion_kioskos.html
+index 10bcf61..e53ee0b 100644
+--- a/access-manager/docs/manuales/gestion_kioskos.html
++++ b/access-manager/docs/manuales/gestion_kioskos.html
+@@ -3,7 +3,7 @@
+ <head>
+   <meta charset="utf-8" />
+   <meta name="viewport" content="width=device-width, initial-scale=1" />
+-  <title>Manual de usuario - Gestión de kioskos</title>
++  <title>Astro Acceso · Manual de usuario - Gestión de kioskos</title>
+   <style>
+     :root {
+       color-scheme: light;
+@@ -312,7 +312,7 @@
+ <body>
+   <div class="page">
+     <header>
+-      <p class="eyebrow">Control de acceso · Manual de usuario</p>
++      <p class="eyebrow">Astro Acceso · Manual de usuario</p>
+       <h1>Gestión de kioskos</h1>
+       <p class="subtitle">
+         Guía para crear puntos de acceso, registrar kioskos de autoservicio y configurar su presentación visual.
+@@ -387,7 +387,7 @@
+         </p>
+ 
+         <ol>
+-          <li>Ingrese a la web administrativa de Control de acceso.</li>
++          <li>Ingrese a la web administrativa de Astro Acceso.</li>
+           <li>En el menú lateral, abra <span class="menu-path">Operación &gt; Kioskos</span>.</li>
+           <li>En el formulario <strong>Crear punto de acceso</strong>, seleccione la <strong>Institución</strong>.</li>
+           <li>Seleccione el <strong>Complejo</strong>. El sistema filtrará los pisos disponibles.</li>
+diff --git a/access-manager/docs/manuales/gestion_pacientes_citas.html b/access-manager/docs/manuales/gestion_pacientes_citas.html
+index 443eadb..0566628 100644
+--- a/access-manager/docs/manuales/gestion_pacientes_citas.html
++++ b/access-manager/docs/manuales/gestion_pacientes_citas.html
+@@ -3,7 +3,7 @@
+ <head>
+   <meta charset="utf-8" />
+   <meta name="viewport" content="width=device-width, initial-scale=1" />
+-  <title>Manual de usuario - Gestión de pacientes y citas</title>
++  <title>Astro Acceso · Manual de usuario - Gestión de pacientes y citas</title>
+   <style>
+     :root {
+       color-scheme: light;
+@@ -312,7 +312,7 @@
+ <body>
+   <div class="page">
+     <header>
+-      <p class="eyebrow">Control de acceso · Manual de usuario</p>
++      <p class="eyebrow">Astro Acceso · Manual de usuario</p>
+       <h1>Gestión de pacientes y citas</h1>
+       <p class="subtitle">
+         Guía para registrar pacientes, crear citas programadas o espontáneas, generar QR, registrar llegadas y llamar turnos.
+diff --git a/access-manager/docs/manuales/gestion_pantallas_turnos.html b/access-manager/docs/manuales/gestion_pantallas_turnos.html
+index 792a1ad..2b190f8 100644
+--- a/access-manager/docs/manuales/gestion_pantallas_turnos.html
++++ b/access-manager/docs/manuales/gestion_pantallas_turnos.html
+@@ -3,7 +3,7 @@
+ <head>
+   <meta charset="utf-8" />
+   <meta name="viewport" content="width=device-width, initial-scale=1" />
+-  <title>Manual de usuario - Gestión de pantallas de turnos</title>
++  <title>Astro Acceso · Manual de usuario - Gestión de pantallas de turnos</title>
+   <style>
+     :root {
+       color-scheme: light;
+@@ -312,7 +312,7 @@
+ <body>
+   <div class="page">
+     <header>
+-      <p class="eyebrow">Control de acceso · Manual de usuario</p>
++      <p class="eyebrow">Astro Acceso · Manual de usuario</p>
+       <h1>Gestión de pantallas de turnos</h1>
+       <p class="subtitle">
+         Guía para crear clústers, registrar pantallas públicas y configurar los colores con los que se muestran los turnos llamados.
+@@ -387,7 +387,7 @@
+         </p>
+ 
+         <ol>
+-          <li>Ingrese a la web administrativa de Control de acceso.</li>
++          <li>Ingrese a la web administrativa de Astro Acceso.</li>
+           <li>En el menú lateral, abra <span class="menu-path">Instituciones &gt; Clústers</span>.</li>
+           <li>En el formulario <strong>Crear clúster</strong>, seleccione la <strong>Institución</strong>.</li>
+           <li>Seleccione el <strong>Complejo</strong>. El sistema filtrará los pisos de ese complejo.</li>
+diff --git a/access-manager/docs/manuales/gestion_personas_roles.html b/access-manager/docs/manuales/gestion_personas_roles.html
+index 107e6b5..05fad58 100644
+--- a/access-manager/docs/manuales/gestion_personas_roles.html
++++ b/access-manager/docs/manuales/gestion_personas_roles.html
+@@ -3,7 +3,7 @@
+ <head>
+   <meta charset="utf-8" />
+   <meta name="viewport" content="width=device-width, initial-scale=1" />
+-  <title>Manual de usuario - Gestión de personas y roles</title>
++  <title>Astro Acceso · Manual de usuario - Gestión de personas y roles</title>
+   <style>
+     :root {
+       color-scheme: light;
+@@ -312,7 +312,7 @@
+ <body>
+   <div class="page">
+     <header>
+-      <p class="eyebrow">Control de acceso · Manual de usuario</p>
++      <p class="eyebrow">Astro Acceso · Manual de usuario</p>
+       <h1>Gestión de personas y roles</h1>
+       <p class="subtitle">
+         Guía administrativa para crear cuentas de acceso, asignar permisos y registrar médicos u operadores dentro del sistema.
+diff --git a/access-manager/docs/resumen_funcional_clientes.md b/access-manager/docs/resumen_funcional_clientes.md
+index 5f210b3..564daf6 100644
+--- a/access-manager/docs/resumen_funcional_clientes.md
++++ b/access-manager/docs/resumen_funcional_clientes.md
+@@ -1,8 +1,8 @@
+-# Resumen funcional del sistema de control de accesos
++# Resumen funcional de Astro Acceso
+ 
+ ## Resumen ejecutivo
+ 
+-El sistema de control de accesos centraliza la operación diaria de recepción, registro de llegada, atención de pacientes y llamado de turnos en edificios médicos, clínicas, hospitales, torres de consultorios o centros multiinstitución.
++Astro Acceso centraliza la operación diaria de recepción, registro de llegada, atención de pacientes y llamado de turnos en edificios médicos, clínicas, hospitales, torres de consultorios o centros multiinstitución.
+ 
+ Su objetivo es ordenar el flujo desde que un paciente agenda o llega a una cita hasta que es llamado al consultorio, reduciendo filas, errores manuales y exposición innecesaria de datos personales. La solución combina una plataforma web administrativa, kioskos de autoservicio, pantallas públicas de turnos y una app móvil Android para recepción.
+ 
+diff --git a/access-manager/docs/resumen_funcional_control_acceso.md b/access-manager/docs/resumen_funcional_control_acceso.md
+index ab36dab..a95cc90 100644
+--- a/access-manager/docs/resumen_funcional_control_acceso.md
++++ b/access-manager/docs/resumen_funcional_control_acceso.md
+@@ -1,8 +1,8 @@
+-# Resumen funcional de Control de Acceso
++# Resumen funcional de Astro Acceso
+ 
+ ## Resumen ejecutivo
+ 
+-Control de Acceso es una plataforma para administrar la operación diaria de llegada, validación, orientación y llamado de pacientes en edificios médicos, clínicas, hospitales, torres de consultorios o campus multiinstitución.
++Astro Acceso es una plataforma para administrar la operación diaria de llegada, validación, orientación y llamado de pacientes en edificios médicos, clínicas, hospitales, torres de consultorios o campus multiinstitución.
+ 
+ El sistema organiza el flujo desde la creación de pacientes y citas hasta el check-in, la autorización para pasar, el llamado en pantallas públicas y el cierre operativo de la atención. Su diseño prioriza la trazabilidad, la seguridad de la información, la configuración por ubicación física y la reducción de tareas manuales en recepción.
+ 
+@@ -270,7 +270,7 @@ La auditoría registra usuario responsable, fecha, evento, entidad afectada, can
+ 
+ ## Seguridad y privacidad
+ 
+-Control de Acceso contempla medidas funcionales para reducir exposición de información:
++Astro Acceso contempla medidas funcionales para reducir exposición de información:
+ 
+ - Autenticación por correo y contraseña.
+ - Tokens de sesión para API.
+diff --git a/access-manager/frontend/Containerfile b/access-manager/frontend/Containerfile
+index bcefb25..1c8cfc2 100644
+--- a/access-manager/frontend/Containerfile
++++ b/access-manager/frontend/Containerfile
+@@ -9,6 +9,7 @@ RUN npm ci --no-audit --no-fund --loglevel=info --foreground-scripts \
+ COPY index.html tsconfig.json vite.config.ts ./
+ COPY src ./src
+ 
++ARG APP_NAME
+ RUN npm run build
+ 
+ EXPOSE 4173
+diff --git a/access-manager/frontend/index.html b/access-manager/frontend/index.html
+index 95fc785..861ff9c 100644
+--- a/access-manager/frontend/index.html
++++ b/access-manager/frontend/index.html
+@@ -4,7 +4,7 @@
+     <meta charset="UTF-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+     <link rel="icon" type="image/png" href="/src/astrogato-favicon-v02.png" />
+-    <title>Control de Acceso</title>
++    <title>%VITE_APP_NAME%</title>
+   </head>
+   <body>
+     <div id="app"></div>
+diff --git a/access-manager/frontend/src/App.vue b/access-manager/frontend/src/App.vue
+index 38c38b6..bb4c064 100644
+--- a/access-manager/frontend/src/App.vue
++++ b/access-manager/frontend/src/App.vue
+@@ -9,6 +9,7 @@ import capitalHeaderLogo from './capital-logo-encabezado.png';
+ import capitalMenuLogo from './capital-logo-menu.png';
+ import { useLocationContext } from './composables/useLocationContext';
+ 
++const appName = import.meta.env.VITE_APP_NAME;
+ const router = useRouter();
+ const route = useRoute();
+ const fullscreen = computed(() => Boolean(route.meta.fullscreen));
+@@ -182,7 +183,7 @@ watch(
+       <div class="brand">
+         <img class="brand-logo" :src="capitalMenuLogo" alt="Capital Medical Center" />
+         <div>
+-          <strong>Control de acceso</strong>
++          <strong>{{ appName }}</strong>
+           <small>Capital Medical Center</small>
+         </div>
+       </div>
+diff --git a/access-manager/frontend/vite.config.ts b/access-manager/frontend/vite.config.ts
+index 0e60b48..14a7e08 100644
+--- a/access-manager/frontend/vite.config.ts
++++ b/access-manager/frontend/vite.config.ts
+@@ -1,6 +1,7 @@
+-import { defineConfig } from 'vite';
++import { defineConfig, loadEnv } from 'vite';
+ import vue from '@vitejs/plugin-vue';
+ 
++const appName = loadEnv('', '..', 'APP_NAME').APP_NAME || 'Astro Acceso — CMC';
+ const apiTarget = process.env.VITE_DEV_API_TARGET ?? process.env.API_PROXY_TARGET ?? 'http://127.0.0.1:8080';
+ const allowedHosts = [
+   'control-acceso-qr.com.mx',
+@@ -13,6 +14,7 @@ const allowedHosts = [
+ 
+ export default defineConfig({
+   plugins: [vue()],
++  define: { 'import.meta.env.VITE_APP_NAME': JSON.stringify(appName) },
+   server: {
+     allowedHosts,
+     port: 5173,
+diff --git a/access-manager/kiosk/Containerfile b/access-manager/kiosk/Containerfile
+index bcefb25..1c8cfc2 100644
+--- a/access-manager/kiosk/Containerfile
++++ b/access-manager/kiosk/Containerfile
+@@ -9,6 +9,7 @@ RUN npm ci --no-audit --no-fund --loglevel=info --foreground-scripts \
+ COPY index.html tsconfig.json vite.config.ts ./
+ COPY src ./src
+ 
++ARG APP_NAME
+ RUN npm run build
+ 
+ EXPOSE 4173
+diff --git a/access-manager/kiosk/index.html b/access-manager/kiosk/index.html
+index a9b3a4c..52f4c5f 100644
+--- a/access-manager/kiosk/index.html
++++ b/access-manager/kiosk/index.html
+@@ -3,7 +3,7 @@
+   <head>
+     <meta charset="UTF-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+-    <title>Access Manager Kiosko</title>
++    <title>%VITE_APP_NAME% · Kiosko</title>
+   </head>
+   <body>
+     <div id="app"></div>
+diff --git a/access-manager/kiosk/src/views/KioskHomeView.vue b/access-manager/kiosk/src/views/KioskHomeView.vue
+index d8aec7b..50d3117 100644
+--- a/access-manager/kiosk/src/views/KioskHomeView.vue
++++ b/access-manager/kiosk/src/views/KioskHomeView.vue
+@@ -45,6 +45,7 @@ const kioskToken = urlParams.get('token') || '';
+ const mode = ref<Mode>('home');
+ const status = ref('');
+ const apiStatus = ref('Verificando API...');
++const appName = import.meta.env.VITE_APP_NAME;
+ const version = import.meta.env.VITE_APP_VERSION ?? 'v0.2.0';
+ const kioskoConfig = ref<KioskoConfig | null>(null);
+ const nombreApellido = ref('');
+@@ -303,7 +304,7 @@ onBeforeUnmount(() => {
+       </div>
+       <div class="system-status">
+         <span>{{ apiStatus }}</span>
+-        <span>{{ version }}</span>
++        <span>{{ appName }} · {{ version }}</span>
+       </div>
+ 
+       <div v-if="mode === 'home'" class="actions">
+diff --git a/access-manager/kiosk/vite.config.ts b/access-manager/kiosk/vite.config.ts
+index 1cf3434..4b2d05a 100644
+--- a/access-manager/kiosk/vite.config.ts
++++ b/access-manager/kiosk/vite.config.ts
+@@ -1,6 +1,7 @@
+-import { defineConfig } from 'vite';
++import { defineConfig, loadEnv } from 'vite';
+ import vue from '@vitejs/plugin-vue';
+ 
++const appName = loadEnv('', '..', 'APP_NAME').APP_NAME || 'Astro Acceso — CMC';
+ const apiTarget = process.env.VITE_DEV_API_TARGET ?? process.env.API_PROXY_TARGET ?? 'http://127.0.0.1:8080';
+ const allowedHosts = [
+   'control-acceso-qr.com.mx',
+@@ -14,6 +15,7 @@ const allowedHosts = [
+ export default defineConfig({
+   base: '/kiosk/',
+   plugins: [vue()],
++  define: { 'import.meta.env.VITE_APP_NAME': JSON.stringify(appName) },
+   server: {
+     allowedHosts,
+     port: 5174,
+diff --git a/access-manager/mobile-pwa/Containerfile b/access-manager/mobile-pwa/Containerfile
+index 034d835..973c855 100644
+--- a/access-manager/mobile-pwa/Containerfile
++++ b/access-manager/mobile-pwa/Containerfile
+@@ -10,6 +10,8 @@ COPY index.html tsconfig.json vite.config.ts ./
+ COPY public ./public
+ COPY src ./src
+ 
++ARG APP_NAME
++ARG APP_SHORT_NAME
+ RUN npm run build
+ 
+ EXPOSE 4173
+diff --git a/access-manager/mobile-pwa/index.html b/access-manager/mobile-pwa/index.html
+index 083b81e..8c4b2ad 100644
+--- a/access-manager/mobile-pwa/index.html
++++ b/access-manager/mobile-pwa/index.html
+@@ -7,7 +7,7 @@
+     <link rel="manifest" href="/mobile/manifest.webmanifest" />
+     <link rel="icon" type="image/png" href="/mobile/icon-512.png" />
+     <link rel="apple-touch-icon" href="/mobile/icon-512.png" />
+-    <title>Access Manager Mobile</title>
++    <title>%VITE_APP_NAME%</title>
+   </head>
+   <body>
+     <div id="app"></div>
+diff --git a/access-manager/mobile-pwa/public/manifest.webmanifest b/access-manager/mobile-pwa/public/manifest.webmanifest
+index cb268b6..3535454 100644
+--- a/access-manager/mobile-pwa/public/manifest.webmanifest
++++ b/access-manager/mobile-pwa/public/manifest.webmanifest
+@@ -1,6 +1,6 @@
+ {
+-  "name": "Access Manager Mobile",
+-  "short_name": "Access Manager",
++  "name": "Astro Acceso — CMC",
++  "short_name": "Astro Acceso",
+   "start_url": "/mobile/",
+   "display": "standalone",
+   "background_color": "#f7fbfc",
+diff --git a/access-manager/mobile-pwa/src/App.vue b/access-manager/mobile-pwa/src/App.vue
+index bd033ef..b2d273b 100644
+--- a/access-manager/mobile-pwa/src/App.vue
++++ b/access-manager/mobile-pwa/src/App.vue
+@@ -9,6 +9,7 @@ type Screen = 'home' | 'scan' | 'search' | 'create';
+ 
+ const screen = ref<Screen>('home');
+ const apiStatus = ref('Verificando API...');
++const appName = import.meta.env.VITE_APP_NAME;
+ const version = import.meta.env.VITE_APP_VERSION ?? 'v0.2.0';
+ const appIconUrl = `${import.meta.env.BASE_URL}capital-medical-center-qr-logo.png`;
+ 
+@@ -35,7 +36,7 @@ onMounted(async () => {
+     <header>
+       <div class="header-brand">
+         <img class="header-icon" :src="appIconUrl" alt="Capital Medical Center QR" />
+-        <strong>Access Manager</strong>
++        <strong>{{ appName }}</strong>
+       </div>
+       <div class="header-meta">
+         <span>{{ title }}</span>
+diff --git a/access-manager/mobile-pwa/vite.config.ts b/access-manager/mobile-pwa/vite.config.ts
+index 1129c52..ea9ea4d 100644
+--- a/access-manager/mobile-pwa/vite.config.ts
++++ b/access-manager/mobile-pwa/vite.config.ts
+@@ -1,6 +1,14 @@
+-import { defineConfig } from 'vite';
++import { readFileSync } from 'node:fs';
++import { defineConfig, loadEnv } from 'vite';
+ import vue from '@vitejs/plugin-vue';
+ 
++const env = loadEnv('', '..', ['APP_NAME', 'APP_SHORT_NAME']);
++const fileName = 'manifest.webmanifest';
++const manifest = JSON.parse(readFileSync(new URL('./public/manifest.webmanifest', import.meta.url), 'utf8'));
++manifest.name = env.APP_NAME || manifest.name;
++manifest.short_name = env.APP_SHORT_NAME || manifest.short_name;
++const source = JSON.stringify(manifest, null, 2) + '\n';
++
+ const allowedHosts = [
+   'control-acceso-qr.com.mx',
+   'www.control-acceso-qr.com.mx',
+@@ -12,7 +20,24 @@ const allowedHosts = [
+ 
+ export default defineConfig({
+   base: '/mobile/',
+-  plugins: [vue()],
++  define: { 'import.meta.env.VITE_APP_NAME': JSON.stringify(manifest.name) },
++  plugins: [
++    vue(),
++    {
++      name: 'pwa-branding',
++      // Vite copia los archivos de public sin sustituir variables de entorno.
++      configureServer(server) {
++        server.middlewares.use((req, res, next) => {
++          if (req.url?.split('?')[0] !== server.config.base + fileName) return next();
++          res.setHeader('Content-Type', 'application/manifest+json');
++          res.end(source);
++        });
++      },
++      generateBundle() {
++        this.emitFile({ type: 'asset', fileName, source });
++      },
++    },
++  ],
+   server: {
+     allowedHosts,
+     port: 5175,
+diff --git a/access-manager/print-agent/README.md b/access-manager/print-agent/README.md
+index c59a256..046eb72 100644
+--- a/access-manager/print-agent/README.md
++++ b/access-manager/print-agent/README.md
+@@ -1,4 +1,4 @@
+-# Access Manager Print Agent
++# Astro Acceso Print Agent
+ 
+ El Print Agent será un componente local, instalado cerca de las impresoras del complejo médico. Su responsabilidad futura será recibir trabajos autorizados desde la plataforma y convertirlos en comandos de impresión para impresoras térmicas, láser o equipos definidos por cada torre.
+ 
+diff --git a/access-manager/print-agent/agent.py b/access-manager/print-agent/agent.py
+index 8ca5cfe..26bbb5d 100644
+--- a/access-manager/print-agent/agent.py
++++ b/access-manager/print-agent/agent.py
+@@ -1,12 +1,13 @@
+ from __future__ import annotations
+ 
+ import logging
++import os
+ import time
+ 
+ 
+ def main() -> None:
+     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+-    logging.info("Access Manager Print Agent placeholder iniciado.")
++    logging.info("%s Print Agent placeholder iniciado.", os.getenv("APP_NAME", "Astro Acceso — CMC"))
+     while True:
+         logging.info("Print Agent heartbeat. Impresión real pendiente de implementar.")
+         time.sleep(60)
+diff --git a/access-manager/tools/control_tui.py b/access-manager/tools/control_tui.py
+index 876b3a5..7e5c45d 100644
+--- a/access-manager/tools/control_tui.py
++++ b/access-manager/tools/control_tui.py
+@@ -18,7 +18,7 @@ from textual.app import App, ComposeResult
+ from textual.containers import Horizontal, Vertical
+ from textual.widgets import Button, Footer, Header, RichLog, Static
+ 
+-SYSTEM_NAME = "Access Manager"
++SYSTEM_NAME = os.getenv("APP_NAME", "Astro Acceso — CMC")
+ PROJECT_ROOT = Path(__file__).resolve().parents[1]
+ LOCAL_URL = "http://localhost:8080/"
+ HEALTH_URL = "http://localhost:8080/api/health"

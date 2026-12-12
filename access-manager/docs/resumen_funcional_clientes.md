@@ -1,8 +1,8 @@
-# Resumen funcional del sistema de control de accesos
+# Resumen funcional de Astro Acceso
 
 ## Resumen ejecutivo
 
-El sistema de control de accesos centraliza la operación diaria de recepción, registro de llegada, atención de pacientes y llamado de turnos en edificios médicos, clínicas, hospitales, torres de consultorios o centros multiinstitución.
+Astro Acceso centraliza la operación diaria de recepción, registro de llegada, atención de pacientes y llamado de turnos en edificios médicos, clínicas, hospitales, torres de consultorios o centros multiinstitución.
 
 Su objetivo es ordenar el flujo desde que un paciente agenda o llega a una cita hasta que es llamado al consultorio, reduciendo filas, errores manuales y exposición innecesaria de datos personales. La solución combina una plataforma web administrativa, kioskos de autoservicio, pantallas públicas de turnos y una app móvil Android para recepción.
 

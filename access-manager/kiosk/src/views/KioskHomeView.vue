@@ -45,6 +45,7 @@ const kioskToken = urlParams.get('token') || '';
 const mode = ref<Mode>('home');
 const status = ref('');
 const apiStatus = ref('Verificando API...');
+const appName = import.meta.env.VITE_APP_NAME;
 const version = import.meta.env.VITE_APP_VERSION ?? 'v0.2.0';
 const kioskoConfig = ref<KioskoConfig | null>(null);
 const nombreApellido = ref('');
@@ -303,7 +304,7 @@ onBeforeUnmount(() => {
       </div>
       <div class="system-status">
         <span>{{ apiStatus }}</span>
-        <span>{{ version }}</span>
+        <span>{{ appName }} · {{ version }}</span>
       </div>
 
       <div v-if="mode === 'home'" class="actions">
